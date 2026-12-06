@@ -83,6 +83,18 @@ cd frontend && pnpm build:pages
 
 部署工作流见 `.github/workflows/pages.yml`。
 
+## 示例页面
+
+以下截图来自上面的静态演示，数据均为合成数据。
+
+| 总览 | 捡漏榜 |
+|---|---|
+| ![总览](docs/screenshots/overview.jpg) | ![捡漏榜](docs/screenshots/bargains.jpg) |
+| **账号探索** | **估值拆解** |
+| ![账号探索](docs/screenshots/accounts.jpg) | ![估值拆解](docs/screenshots/valuation.jpg) |
+| **价格趋势** | **市场解剖** |
+| ![价格趋势](docs/screenshots/price-trend.jpg) | ![市场解剖](docs/screenshots/game-market.jpg) |
+
 ## 扩展点
 
 | Trait / 注册表 | 位置 | 说明 |
