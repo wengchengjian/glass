@@ -21,7 +21,14 @@ The shell ships neutral extension points and demo implementations:
 The demo pipeline is intentionally offline: `DemoMarketplace` never opens a
 network connection. A real deployment replaces these implementations while
 keeping the master/host protocol, queue, leases, proxy budget, adaptive
-pacing, auth, and dashboard unchanged.
+pacing, auth, and dashboard shell unchanged.
+
+The dashboard keeps the generic crawl/ops views and the account, favorites,
+bargain, and market-analysis pages. Those business-looking pages are driven by
+a small read-only demo API (`crates/glass-master/src/routes/demo.rs`) over the
+demo catalog and `DemoValuer`; business-only admin interfaces such as model
+training, feature engineering, dedup review, and team configuration are not
+part of the public tree.
 
 Excluded from the public tree:
 
@@ -29,8 +36,8 @@ Excluded from the public tree:
   and challenge-solving assets;
 - game-specific parsers, feature engineering, trained models, and valuation
   logic;
-- production configuration, credentials, real listings, and deployment
-  history.
+- production configuration, credentials, real listings, deployment history,
+  and machine-specific host units.
 
 ## Consequences
 

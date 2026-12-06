@@ -113,11 +113,17 @@ Glass 是一个单写多读的采集控制面加执行面集群。控制面只�
 
 ## 前端
 
-Vue 3 + Pinia + Vite。页面只保留总览、成员、设置三块：
+Vue 3 + Pinia + Vite。页面分为运维与演示业务两组：
 
 - **总览**：目录统计、节点集群、最近任务、出口代理、自适应面板。
+- **账号 / 收藏**：分页列表、收藏、通用属性筛选。
+- **捡漏榜 / 分析**：估值拆解、同号参考、价格趋势、市场大盘。
 - **成员**：用户、邀请、host token、审计、备份与发布。
 - **设置**：账户安全、主题、查询窗口、每日代理预算、备份、更新。
+
+账号/捡漏/分析页调用 `glass-master` 内置的只读 demo API（`/api/accounts`、
+`/api/games/{game}/bargains`、`/api/games/{game}/market` 等），数据全部来自
+catalog 中由演示 host 写入的合成 listing，不联网、不含真实站点逻辑。
 
 前端构建输出到仓库根目录 `static/`，master 直接托管；也可用 `embed-static`
 feature 编进二进制。

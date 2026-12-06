@@ -20,7 +20,7 @@ master:
   machine_bind_addr: "127.0.0.1:8082"
   # 额外监听（按需启用）：
   #   extra_human_binds  —— 如 ["127.0.0.1:8083"]，配合 tailscale serve 作应急入口
-  #   extra_machine_binds —— 如 ["100.x.y.z:8082"]，host/phone 经 tailnet 直连
+  #   extra_machine_binds —— 如 ["100.x.y.z:8082"]，远程 host 经 tailnet 直连
   extra_human_binds: []
   extra_machine_binds: []
   # 机器面 TLS（P1）：启用后 host 使用 wss://<tls_machine_bind_addr>/ws/host。

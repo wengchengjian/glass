@@ -1,8 +1,9 @@
 # Formal-methods pilot: TLA+ / DST / Lean4
 
-This directory is a deliberately small pilot for the auth, signing, quota, and
-tenant-budget state machines. It is **not** a proof of the whole master; it
-tests the invariants that are expensive to find by hand and cheap to model.
+This directory is a deliberately small pilot for the auth, signing, quota,
+tenant-budget, task-lease, WebSocket-reconnect, and OTA-rollout state machines.
+It is **not** a proof of the whole master; it tests the invariants that are
+expensive to find by hand and cheap to model.
 
 ## What each layer does
 
@@ -10,6 +11,9 @@ tests the invariants that are expensive to find by hand and cheap to model.
 |---|---|---|
 | TLA+ | `tla/SessionAuth.tla` | login → TOTP → fingerprint bind → challenge/redeem → signed request; kick; nonce uniqueness |
 | TLA+ | `tla/TenantBudget.tla` | concurrent page requests, daily row budget, sequential-page flag/cooldown |
+| TLA+ | `tla/TaskLeaseAffinity.tla` | lease ownership, credential affinity, block/egress cooldown escalation, catalog-before-complete ordering |
+| TLA+ | `tla/WsReconnectLifecycle.tla` | host/worker reconnect vs. stale disconnect writes; connection-generation guard |
+| TLA+ | `tla/OtaRollout.tla` | signed-bundle verification, version monotonicity, atomic binary replacement, version sidecar |
 | DST | `crates/glass-master/tests/integration/dst_protocol.rs` | the **real** `SignatureState`, `AccountQuota`, `RuntimeDb` budget SQL, and the HTTP router under a manual clock |
 | Lean4 | not in this pilot | see “Why no Lean4 yet” below |
 
