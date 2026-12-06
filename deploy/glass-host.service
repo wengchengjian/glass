@@ -1,0 +1,27 @@
+[Unit]
+Description=Glass Host (Rust multiplexed execution daemon)
+Documentation=https://github.com/wengchengjian/glass
+After=network-online.target
+Wants=network-online.target
+# Circuit breaker: ~20 attempts with exponential backoff, then stay failed
+# until an operator runs systemctl reset-failed + start.
+StartLimitIntervalSec=1800
+StartLimitBurst=20
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/glass
+Environment=RUST_LOG=info
+ExecStart=/opt/glass/bin/glass-host run --config /etc/glass/host.yaml
+# Exit code 42 means a verified self-update was installed and the supervisor
+# must relaunch the new binary. RestartForceExitStatus makes that explicit even
+# if the unit is later switched to Restart=on-failure.
+Restart=always
+RestartSec=3
+RestartForceExitStatus=42
+KillMode=control-group
+TimeoutStopSec=45
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

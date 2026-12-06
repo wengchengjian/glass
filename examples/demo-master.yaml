@@ -1,0 +1,20 @@
+storage:
+  data_dir: "data/demo"
+  catalog_db: "data/demo/catalog.db"
+  runtime_db: "data/demo/runtime.db"
+
+master:
+  bind_addr: "127.0.0.1:8081"
+  machine_bind_addr: "127.0.0.1:8082"
+  cluster_token: "demo-cluster-token"
+  credential_key: "demo-credential-passphrase"
+  query_window_days: 30
+  lease_ttl_secs: 120
+  list_interval_secs: 60
+
+proxy:
+  url: ""
+
+update:
+  github_repo: ""
+  public_key_hex: ""

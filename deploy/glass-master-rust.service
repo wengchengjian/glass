@@ -1,0 +1,37 @@
+[Unit]
+Description=Glass master (Rust control plane: scheduler + REST/SSE + host WebSocket)
+Documentation=file:/opt/glass/ARCHITECTURE.md
+After=network-online.target
+Wants=network-online.target
+# Circuit breaker: a crash-looping master stays failed until an operator runs
+# `systemctl reset-failed glass-master && systemctl start glass-master`.
+StartLimitIntervalSec=1800
+StartLimitBurst=20
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/glass
+Environment=RUST_LOG=info
+# Limit glibc per-thread arenas: with 24+ threads the default arena count retains
+# hundreds of MiB of freed database scratch memory after dashboard bursts.
+Environment=MALLOC_ARENA_MAX=2
+# The config holds master.cluster_token / master.credential_key: keep it 0600.
+# A config that trips the fail-closed startup checks (empty cluster_token /
+# credential_key without --dev) exits non-zero; StartLimitBurst above stops the
+# unit after ~20 attempts instead of restart-looping forever.
+ExecStart=/opt/glass/bin/glass-master serve --config /etc/glass/master.yaml
+# SIGTERM is handled explicitly (SIGINT/SIGTERM/SIGQUIT), so the scheduler and the
+# telemetry flusher drain their final batch before the process exits.
+KillSignal=SIGTERM
+KillMode=control-group
+TimeoutStopSec=45
+Restart=always
+RestartSec=5
+LimitNOFILE=65535
+TasksMax=8192
+MemoryHigh=2G
+MemoryMax=3G
+OOMScoreAdjust=-200
+
+[Install]
+WantedBy=multi-user.target

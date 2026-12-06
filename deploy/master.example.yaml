@@ -1,0 +1,97 @@
+# glass-master (Rust) 生产配置模板。
+# 复制到 /etc/glass/master.yaml 并填入真实 token / key，然后 `chmod 600`。
+#
+# 控制面只读取下面这些键；
+# 多余的键会被忽略，但建议单独一份文件以免和 host 配置混淆。
+#
+# 必填（非 --dev 模式下为空会拒绝启动）：
+#   master.cluster_token  —— glass-host 连接时的共享 bearer token
+#   master.credential_key —— 加密存储凭据的口令材料
+
+storage:
+  data_dir: /opt/glass/data
+  catalog_db: /opt/glass/data/catalog.db
+  runtime_db: /opt/glass/data/runtime.db
+
+master:
+  # 人类面（dashboard/API）：只监听回环，由同机 cloudflared 隧道（或 tailscale serve）对外。
+  bind_addr: "127.0.0.1:8081"
+  # 机器面（/ws/host、代理租赁、release 分发、/metrics）：只监听回环 + tailnet。
+  machine_bind_addr: "127.0.0.1:8082"
+  # 额外监听（按需启用）：
+  #   extra_human_binds  —— 如 ["127.0.0.1:8083"]，配合 tailscale serve 作应急入口
+  #   extra_machine_binds —— 如 ["100.x.y.z:8082"]，host/phone 经 tailnet 直连
+  extra_human_binds: []
+  extra_machine_binds: []
+  # 机器面 TLS（P1）：启用后 host 使用 wss://<tls_machine_bind_addr>/ws/host。
+  # 建议绑 tailnet 地址（如 "100.x.y.z:8443"）；明文 8082 保留给回环工具和滚动升级。
+  # 证书由私有 CA 签发，host 侧用 host.master_ca_pem_path 固定该 CA。
+  tls_machine_bind_addr: ""
+  tls_cert_path: ""
+  tls_key_path: ""
+  cluster_token: "CHANGE_ME_CLUSTER_TOKEN"
+  # 机器面双认期：true = 继续接受共享 cluster_token。所有 host 换成
+  # /api/admin/hosts/{host_id}/tokens 签发的独立令牌后改为 false。
+  accept_shared_cluster_token: true
+  credential_key: "CHANGE_ME_CREDENTIAL_KEY"
+  query_window_days: 30
+  lease_ttl_secs: 180
+  # 同一目标的两次列表抓取最小间隔（秒）；0 = 每轮都派。线上常用 180–300s。
+  list_interval_secs: 240
+  # 仅当 TCP 对端是回环（cloudflared / 本机反代）时才信任 CF-Connecting-IP /
+  # X-Real-IP / X-Forwarded-For；直连时保持 false，否则客户端可伪造来源 IP。
+  trust_proxy_headers: true
+  # 强制管理员完成 TOTP 绑定后才能使用 API（前端 TOTP 页已上线）。
+  require_totp_for_admin: true
+  # 人类面每请求签名（X-Glass-Sig）。先随本次前端构建一起发布，再置为 true。
+  require_signature: true
+  # 会话：绝对 7 天 / 空闲 8 小时。
+  session_ttl_days: 7
+  session_idle_hours: 8
+  # 账号配额：viewer 120/min（突发 40），tenant 30/min（突发 10）。
+  viewer_rpm: 120
+  viewer_burst: 40
+  tenant_rpm: 30
+  tenant_burst: 10
+  # 租户批量防护：单页上限、每日行数预算、顺序翻页检测与冷却。
+  tenant_max_page_size: 50
+  tenant_daily_rows: 20000
+  tenant_scan_sequential_limit: 40
+  tenant_scan_cooldown_secs: 300
+  # 审计保留天数。
+  audit_retention_days: 90
+  # 关闭邀请码自助注册；租户由 admin 手工建号（POST /api/admin/users）。
+  allow_registration: false
+  # 租户同样强制 TOTP（首次登录进入绑定流程）。
+  require_totp_for_tenant: true
+  # 被动浏览器指纹绑定会话；环境突变时要求重新验证（非唯一认证因子）。
+  fingerprint_enforce: true
+  # 诱饵行：设计上需业务确认字段组合后才可 >0，默认关闭。
+  tenant_canary_rows: 0
+  # 站点走 HTTPS 时设为 true；nginx 终止 TLS 时配合 trust_proxy_headers 生效。
+  cookie_secure: false
+  cookie_samesite: "Lax"
+  # 前后端同域部署时留空（严格同源）。
+  cors_origins: []
+  # 0 = 自动（max(60, 3 * host.heartbeat_interval_secs)）
+  ws_read_timeout_secs: 0
+  # catalog.db 自动快照间隔（小时），固定每天本地 03:30 执行；0 = 关闭。
+  # 保留 KEEP=5 份在 {storage.data_dir}/backups，可在设置页下载。
+  backup_auto_hours: 24
+
+# glass-master 自身不连 master，也不跑 crawl；这些段落保留默认值即可，
+# 仅在配置文件被 master 与 host 共用时才有意义。
+host:
+  host_id: "unused-by-master"
+  master_url: "ws://127.0.0.1:8082/ws/host"
+  # wss:// 时固定 master 私有 CA（PEM bundle）；空 = 使用公网根证书。
+  master_ca_pem_path: ""
+  cluster_token: "CHANGE_ME_CLUSTER_TOKEN"
+  # SIGTERM/Ctrl-C 时等待在途任务完成的秒数；0 = 不等待。
+  shutdown_drain_secs: 30
+
+update:
+  # master 不执行自更新（由 release.yml + 运维流程更新），留空即可。
+  public_key_hex: ""
+  # 可选：ML-DSA-65 公钥的 SPKI DER 十六进制（主机自更新启用混合验签时配置在 host 上）。
+  ml_dsa_public_key_hex: ""

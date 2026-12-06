@@ -1,0 +1,22 @@
+storage:
+  data_dir: "data/demo"
+  catalog_db: "data/demo/catalog.db"
+  runtime_db: "data/demo/runtime.db"
+
+host:
+  host_id: "demo-host"
+  name: "Demo Host"
+  master_url: "ws://127.0.0.1:8082/ws/host"
+  cluster_token: "demo-cluster-token"
+  min_workers: 1
+  max_workers: 1
+  capacity: 2
+  heartbeat_interval_secs: 10
+  shutdown_drain_secs: 5
+
+proxy:
+  url: ""
+
+update:
+  github_repo: ""
+  public_key_hex: ""

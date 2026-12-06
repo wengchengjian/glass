@@ -1,0 +1,85 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/glass-proto",
+    "crates/glass-core",
+    "crates/glass-valuer",
+    "crates/glass-master",
+    "crates/glass-host",
+    "crates/glass-db-migration",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "AGPL-3.0-only"
+description = "Distributed crawl control plane and host daemon"
+authors = ["wengchengjian"]
+repository = "https://github.com/wengchengjian/glass"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[workspace.dependencies]
+anyhow = "1"
+axum = { version = "0.8", features = ["ws", "macros"] }
+axum-server = { version = "0.9", features = ["tls-rustls"] }
+base64 = "0.22"
+chacha20poly1305 = "0.10"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive", "env"] }
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+flate2 = "1"
+futures-util = "0.3"
+hex = "0.4"
+hmac = "0.12"
+libc = "0.2"
+ml-dsa = "0.1"
+percent-encoding = "2"
+proptest = "1"
+rand = "0.8"
+regex = "1"
+rmp-serde = "1"
+rustls = { version = "0.23", features = ["aws-lc-rs", "prefer-post-quantum"] }
+rustls-pki-types = "1"
+scrypt = { version = "0.11", default-features = false }
+sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-json", "sqlite-use-returning-for-3_35", "runtime-tokio-rustls"] }
+sea-orm-migration = { version = "2.0.4", default-features = false, features = ["runtime-tokio-rustls", "sqlx-sqlite", "sqlx-postgres", "with-json", "sqlite-use-returning-for-3_35"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+subtle = "2"
+sysinfo = { version = "0.33", default-features = false, features = ["system", "disk"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process", "time", "sync", "io-util", "net", "signal"] }
+tokio-tungstenite = { version = "0.29", features = ["rustls-tls-webpki-roots"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "fs", "trace", "compression-gzip", "compression-br", "compression-zstd"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ts-rs = { version = "12", features = ["serde-json-impl"] }
+url = "2"
+webpki-roots = "1"
+wreq = { version = "6.0.0-rc.31", features = ["cookies", "gzip", "brotli", "deflate", "zstd", "json", "form", "query", "socks"] }
+zstd = "0.14"
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Build scripts and proc macros run unoptimized in dev by default, which makes macro-heavy
+# crates (serde/axum/ts-rs) the long pole on incremental builds. Optimize them instead.
+[profile.dev.build-override]
+opt-level = 3
+debug = false
+
+[profile.release]
+lto = false
+codegen-units = 16
+strip = "symbols"
+incremental = false

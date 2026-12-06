@@ -1,0 +1,653 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: var(--bg-wash);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'tnum';
+  overflow-x: hidden;
+  min-height: 100dvh;
+  transition: background-color 280ms var(--ease), color 220ms var(--ease);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- Typography helpers ---------- */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+.faint {
+  color: var(--faint);
+}
+.muted {
+  color: var(--muted);
+}
+.text-gold {
+  color: var(--gold);
+}
+.text-jade {
+  color: var(--green);
+}
+.text-cyan {
+  color: var(--accent);
+}
+.text-red {
+  color: var(--red);
+}
+.text-right {
+  text-align: right;
+}
+
+/* ---------- Liquid Glass Floating Surface ---------- */
+.liquid-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-hairline);
+  box-shadow: var(--glass-shadow), var(--glass-specular);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+}
+
+/* ---------- Main Container & Page Transition ---------- */
+.app-main {
+  position: relative;
+  z-index: 1;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 20px 20px 116px;
+}
+
+@media (max-width: 640px) {
+  .app-main {
+    padding: 14px 14px 112px;
+  }
+}
+
+.page {
+  animation: iosPageEnter 340ms var(--ease);
+}
+
+@keyframes iosPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- iOS Large Title Page Header ---------- */
+.hero {
+  margin-bottom: 20px;
+}
+.hero-split {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text);
+  text-wrap: balance;
+}
+.hero p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+  max-width: 64ch;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Opaque Elevated Cards (iOS Grouped Inset Style) ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  transition: border-color 200ms var(--ease), box-shadow 220ms var(--ease);
+}
+.card.tight {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 0 0 14px;
+  color: var(--text);
+}
+.section-title .sub {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.section-title .count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+  font-family: var(--font-mono);
+}
+
+/* ---------- Clean KPI Grid ---------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.kpi-card {
+  position: relative;
+  transition: transform 220ms var(--spring-snappy), box-shadow 220ms var(--ease);
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+}
+.stat-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-top: 6px;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+.stat-sub {
+  font-size: 12px;
+  color: var(--faint);
+  margin-top: 5px;
+}
+
+/* ---------- Buttons & Capsules (iOS 26 Tactile Spring) ---------- */
+.btn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--grad-brand);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(232, 76, 61, 0.28);
+  transition: transform 160ms var(--spring-press), filter 160ms var(--ease),
+    box-shadow 180ms var(--ease);
+}
+.btn-primary:hover:not(:disabled),
+.btn-gold:hover:not(:disabled) {
+  background: var(--grad-brand-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(232, 76, 61, 0.34);
+}
+.btn-primary:active:not(:disabled),
+.btn-gold:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.btn-primary:disabled,
+.btn-gold:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease),
+    color 160ms var(--ease), transform 140ms var(--spring-press), box-shadow 160ms var(--ease);
+}
+.chip:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+.chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.chip.active {
+  border-color: transparent;
+  background: var(--grad-brand);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(232, 76, 61, 0.26);
+}
+.chip.danger:hover:not(:disabled) {
+  border-color: rgba(255, 59, 48, 0.35);
+  background: var(--red-soft);
+  color: var(--red);
+}
+.chip:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Semantic Pills & Badges ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  background: var(--surface-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pill.blue {
+  background: var(--grad-brand-soft);
+  color: var(--accent);
+}
+.pill.green {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(52, 211, 153, 0.12));
+  color: var(--green);
+}
+.pill.gold {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.pill.orange {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+.pill.red {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.pill.gray {
+  background: var(--surface-2);
+  color: var(--faint);
+}
+.pill.updating-pill {
+  animation: iosPulse 1.8s ease-in-out infinite;
+}
+@keyframes iosPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  font-style: normal;
+}
+.role-badge.admin {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.role-badge.vip {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.role-badge.member,
+.role-badge.tenant {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.engine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.engine-pill.fallback {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+
+/* ---------- iOS Form Controls ---------- */
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+}
+.field:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: var(--focus-ring);
+}
+.field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.field input,
+.field select {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  min-width: 0;
+}
+.field input:focus-visible,
+.field select:focus-visible {
+  box-shadow: none;
+}
+.field select option,
+select option {
+  background: var(--surface-solid);
+  color: var(--text);
+}
+
+.ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.ctl input,
+.ctl select,
+.ctl textarea {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 14px;
+  color: var(--text);
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+.ctl input:focus,
+.ctl select:focus,
+.ctl textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: var(--focus-ring);
+}
+.ctl textarea {
+  height: auto;
+  padding: 10px 12px;
+}
+
+/* ---------- Clean Inset Tables ---------- */
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--faint);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+.table tbody tr {
+  transition: background-color 140ms var(--ease);
+}
+.table tbody tr:hover td {
+  background: var(--surface-hover);
+}
+
+/* ---------- Skeleton & Empty States ---------- */
+.skeleton {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-hover) 50%,
+    var(--surface-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+/* ---------- Favorite Star & Explain Action ---------- */
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--faint);
+  font-size: 17px;
+  cursor: pointer;
+  transition: color 160ms var(--ease), transform 200ms var(--spring-snappy),
+    background-color 160ms var(--ease);
+}
+.fav-btn:hover {
+  background: var(--gold-soft);
+  color: var(--gold);
+  transform: scale(1.12);
+}
+.fav-btn:active {
+  transform: scale(0.9);
+}
+.fav-btn.on {
+  color: var(--gold);
+}
+
+.btn-explain {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--grad-brand-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 150ms var(--spring-press), background-color 150ms var(--ease);
+}
+.btn-explain:hover {
+  background: rgba(232, 76, 61, 0.18);
+  transform: translateY(-1px);
+}
+.btn-explain:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Transitions ---------- */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 200ms var(--ease);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.popover-spring-enter-active {
+  transition: opacity 200ms var(--ease), transform 280ms var(--spring-snappy);
+}
+.popover-spring-leave-active {
+  transition: opacity 140ms ease, transform 160ms ease;
+}
+.popover-spring-enter-from {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.94);
+}
+.popover-spring-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+}
+
+.toast-enter-active {
+  transition: opacity 220ms var(--ease), transform 340ms var(--spring-snappy);
+}
+.toast-leave-active {
+  transition: opacity 180ms ease, transform 200ms ease;
+}
+.toast-enter-from {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.9);
+}
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

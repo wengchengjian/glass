@@ -1,0 +1,17 @@
+<service>
+  <id>GlassHost</id>
+  <name>Glass Host (Rust execution daemon)</name>
+  <description>Glass multiplexed execution host. Exit code 42 requests a supervisor restart after a verified self-update.</description>
+  <executable>__ROOT__\glass-host.exe</executable>
+  <arguments>run --config __ROOT__\host.yaml</arguments>
+  <workingdirectory>__ROOT__</workingdirectory>
+  <logmode>roll-by-size</logmode>
+  <logpath>__ROOT__\logs</logpath>
+  <logname>winsw-host.log</logname>
+  <sizeThreshold>10240</sizeThreshold>
+  <keepFiles>8</keepFiles>
+  <!-- Any non-zero exit (including self-update code 42) triggers a restart. -->
+  <onfailure action="restart" delay="3 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>45 sec</stoptimeout>
+</service>

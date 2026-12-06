@@ -1,0 +1,67 @@
+# Glass control-plane and host configuration.
+# Copy to config.yaml and edit the placeholders before starting a real deployment.
+
+storage:
+  data_dir: "data"
+  catalog_db: "data/catalog.db"
+  runtime_db: "data/runtime.db"
+
+master:
+  # Human plane: dashboard and REST/SSE API. Keep it loopback-only and put a
+  # reverse proxy or tunnel in front of it.
+  bind_addr: "127.0.0.1:8081"
+  # Machine plane: host WebSocket, proxy broker, release downloads, metrics.
+  # Bind it to loopback or a private network; never expose it publicly.
+  machine_bind_addr: "127.0.0.1:8082"
+
+  # Shared machine secret. Use a long random value; hosts must match it.
+  cluster_token: "change-me-cluster-token"
+  # Accept `cluster_token` as a machine credential (set false after every host
+  # has its own token issued through `/api/admin/hosts/{id}/tokens`).
+  accept_shared_cluster_token: true
+
+  # Passphrase/key material protecting credentials stored in the catalog.
+  credential_key: "change-me-credential-passphrase"
+
+  query_window_days: 30
+  lease_ttl_secs: 180
+  list_interval_secs: 240
+
+  # Hardening. Enable TOTP and per-request signing once the dashboard is set up.
+  require_totp_for_admin: false
+  require_signature: false
+  cookie_secure: false
+  cookie_samesite: "Lax"
+  # Empty = strict same-origin; `--dev` enables permissive CORS.
+  cors_origins: []
+  trust_proxy_headers: false
+
+  allow_registration: true
+  max_devices_per_user: 3
+
+host:
+  host_id: "demo-host"
+  name: "Demo Host"
+  master_url: "ws://127.0.0.1:8082/ws/host"
+  cluster_token: "change-me-cluster-token"
+  min_workers: 1
+  max_workers: 2
+  capacity: 0
+  capacity_min: 4
+  capacity_max: 8
+  mem_per_slot_mb: 64
+  mem_reserve_mb: 512
+  heartbeat_interval_secs: 15
+  shutdown_drain_secs: 30
+
+# Optional static proxy applied to every outbound request from this host.
+proxy:
+  url: ""
+
+# Signed release bundles (optional). Leave the keys empty to disable updates.
+update:
+  github_repo: ""
+  github_token: ""
+  public_key_hex: ""
+  ml_dsa_public_key_hex: ""
+  check_interval_secs: 300

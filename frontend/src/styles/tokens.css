@@ -1,0 +1,237 @@
+/* ==========================================================================
+   GLASS · Warm Prismatic Luxury Design System (Zero AI-Blue)
+   Porcelain Light + Obsidian Bronze Dark · Multi-Hue Signature Gradients
+   ========================================================================== */
+
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* Warm Porcelain Canvas & Opaque Content Surfaces */
+  --bg: #f7f4ef;
+  --bg-wash: radial-gradient(960px 420px at 14% -6%, rgba(244, 63, 94, 0.065), transparent 62%),
+    radial-gradient(880px 380px at 88% -4%, rgba(245, 158, 11, 0.075), transparent 60%),
+    radial-gradient(700px 340px at 52% 18%, rgba(16, 185, 129, 0.04), transparent 65%);
+  --bg-elevated: #efeae1;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-2: #f4efe7;
+  --surface-3: #e8e0d4;
+  --surface-hover: #fbf8f3;
+
+  /* Liquid Glass Floating Materials */
+  --glass-bg: rgba(255, 253, 249, 0.76);
+  --glass-bg-strong: rgba(255, 253, 249, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --glass-hairline: rgba(41, 32, 24, 0.085);
+  --glass-specular: inset 0 1px 0.5px rgba(255, 255, 255, 0.94),
+    inset 0 -0.5px 0 rgba(41, 32, 24, 0.05);
+  --glass-shadow: 0 10px 32px rgba(41, 28, 18, 0.085), 0 2px 6px rgba(41, 28, 18, 0.04);
+
+  /* Floating Capsule Dock (Warm Espresso Liquid Capsule) */
+  --dock-bg: rgba(28, 23, 21, 0.88);
+  --dock-border: rgba(255, 244, 230, 0.15);
+  --dock-specular: inset 0 1px 0 rgba(255, 248, 236, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+  --dock-shadow: 0 18px 44px rgba(32, 20, 14, 0.26), 0 4px 12px rgba(32, 20, 14, 0.14);
+  --dock-text: rgba(255, 248, 240, 0.7);
+  --dock-text-active: #1c1512;
+  --dock-pill: linear-gradient(135deg, #fffdf9 0%, #fef3e2 100%);
+
+  /* Warm Editorial Ink Hierarchy */
+  --text: #1f1916;
+  --muted: #6c6159;
+  --faint: #92867c;
+
+  /* Hairlines & Focus */
+  --line: rgba(68, 52, 40, 0.095);
+  --line-strong: rgba(68, 52, 40, 0.18);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --focus-ring: 0 0 0 3px rgba(244, 63, 94, 0.26);
+
+  /* Multi-Hue Warm Signature Gradients (Zero AI Blue) */
+  --grad-brand: linear-gradient(135deg, #e11d48 0%, #f97316 54%, #f59e0b 100%);
+  --grad-brand-hover: linear-gradient(135deg, #be123c 0%, #ea580c 54%, #d97706 100%);
+  --grad-brand-soft: linear-gradient(
+    135deg,
+    rgba(225, 29, 72, 0.11) 0%,
+    rgba(249, 115, 22, 0.11) 55%,
+    rgba(245, 158, 11, 0.11) 100%
+  );
+  --grad-jade: linear-gradient(135deg, #059669 0%, #10b981 55%, #34d399 100%);
+  --grad-gold: linear-gradient(135deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%);
+  --grad-rose: linear-gradient(135deg, #be123c 0%, #f43f5e 54%, #fb7185 100%);
+  --grad-copper: linear-gradient(135deg, #c2410c 0%, #ea580c 54%, #fb923c 100%);
+
+  /* Primary Accent: Sunset Vermilion / Coral */
+  --accent: #e14938;
+  --accent-hover: #c83828;
+  --accent-soft: rgba(232, 76, 61, 0.11);
+  --accent-border: rgba(232, 76, 61, 0.28);
+
+  /* Jade Emerald */
+  --green: #0f8a5f;
+  --green-fill: #10b981;
+  --green-soft: rgba(16, 185, 129, 0.13);
+
+  /* Sunset Amber / Terracotta */
+  --orange: #c2410c;
+  --orange-fill: #f97316;
+  --orange-soft: rgba(249, 115, 22, 0.13);
+
+  /* Crimson Rose */
+  --red: #be123c;
+  --red-fill: #f43f5e;
+  --red-soft: rgba(244, 63, 94, 0.11);
+
+  /* Warm Copper / Rose-Amber (replaces cyan/teal) */
+  --teal: #b45309;
+  --teal-fill: #f59e0b;
+  --teal-soft: rgba(245, 158, 11, 0.13);
+
+  /* Champagne Gold */
+  --gold: #a86408;
+  --gold-bright: #d97706;
+  --gold-soft: rgba(245, 158, 11, 0.14);
+  --gold-border: rgba(180, 108, 12, 0.3);
+
+  /* Berry-Rose secondary alias */
+  --violet: #be185d;
+  --violet-soft: rgba(236, 72, 153, 0.11);
+
+  /* Concentric Radii */
+  --radius-xl: 28px;
+  --radius: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --radius-xs: 9px;
+  --radius-pill: 9999px;
+
+  /* Soft Warm Diffused Ambient Shadows */
+  --shadow-sm: 0 1px 2px rgba(41, 28, 18, 0.04), 0 1px 3px rgba(41, 28, 18, 0.03);
+  --shadow: 0 4px 22px rgba(41, 28, 18, 0.05), 0 1px 2px rgba(41, 28, 18, 0.035);
+  --shadow-lg: 0 24px 64px rgba(41, 24, 14, 0.16), 0 4px 16px rgba(41, 24, 14, 0.06);
+
+  /* Apple iOS 26 Spring Motion Curves */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-snappy: cubic-bezier(0.22, 1.24, 0.36, 1);
+  --spring-fluid: cubic-bezier(0.18, 0.89, 0.32, 1.06);
+  --spring-press: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --z-nav: 40;
+  --z-popover: 60;
+  --z-modal: 90;
+  --z-toast: 120;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'PingFang SC',
+    'Hiragino Sans GB', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas,
+    monospace;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Warm Obsidian Bronze Dark Hierarchy */
+  --bg: #0c0a09;
+  --bg-wash: radial-gradient(960px 420px at 14% -8%, rgba(244, 63, 94, 0.11), transparent 62%),
+    radial-gradient(880px 380px at 88% -6%, rgba(245, 158, 11, 0.11), transparent 60%),
+    radial-gradient(700px 340px at 52% 16%, rgba(16, 185, 129, 0.06), transparent 65%);
+  --bg-elevated: #14110f;
+  --surface: #1b1715;
+  --surface-solid: #1b1715;
+  --surface-2: #27211e;
+  --surface-3: #352d29;
+  --surface-hover: #221d1a;
+
+  /* Liquid Glass Dark Materials */
+  --glass-bg: rgba(27, 23, 21, 0.76);
+  --glass-bg-strong: rgba(34, 29, 26, 0.9);
+  --glass-border: rgba(255, 240, 224, 0.14);
+  --glass-hairline: rgba(255, 240, 224, 0.09);
+  --glass-specular: inset 0 1px 0.5px rgba(255, 244, 230, 0.14),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.5);
+  --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.58), 0 2px 8px rgba(0, 0, 0, 0.36);
+
+  /* Floating Capsule Dock in Dark Mode */
+  --dock-bg: rgba(34, 28, 25, 0.84);
+  --dock-border: rgba(255, 240, 224, 0.16);
+  --dock-specular: inset 0 1px 0 rgba(255, 244, 230, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+  --dock-shadow: 0 20px 50px rgba(0, 0, 0, 0.68), 0 4px 14px rgba(0, 0, 0, 0.44);
+  --dock-text: rgba(255, 242, 230, 0.68);
+  --dock-text-active: #140f0d;
+  --dock-pill: linear-gradient(135deg, #fff7ed 0%, #fde68a 100%);
+
+  /* Warm Ivory Ink Hierarchy */
+  --text: #faf6f1;
+  --muted: #a6998e;
+  --faint: #70645b;
+
+  /* Hairlines & Focus */
+  --line: rgba(255, 240, 224, 0.085);
+  --line-strong: rgba(255, 240, 224, 0.16);
+  --specular: inset 0 1px 0 rgba(255, 244, 230, 0.07);
+  --focus-ring: 0 0 0 3px rgba(251, 113, 133, 0.36);
+
+  /* Multi-Hue Dark Gradients */
+  --grad-brand: linear-gradient(135deg, #f43f5e 0%, #fb923c 54%, #fbbf24 100%);
+  --grad-brand-hover: linear-gradient(135deg, #fb7185 0%, #fdba74 54%, #fcd34d 100%);
+  --grad-brand-soft: linear-gradient(
+    135deg,
+    rgba(244, 63, 94, 0.17) 0%,
+    rgba(251, 146, 60, 0.16) 55%,
+    rgba(251, 191, 36, 0.16) 100%
+  );
+  --grad-jade: linear-gradient(135deg, #10b981 0%, #34d399 55%, #6ee7b7 100%);
+  --grad-gold: linear-gradient(135deg, #f59e0b 0%, #fbbf24 55%, #fde68a 100%);
+  --grad-rose: linear-gradient(135deg, #f43f5e 0%, #fb7185 54%, #fda4af 100%);
+  --grad-copper: linear-gradient(135deg, #ea580c 0%, #fb923c 54%, #fdba74 100%);
+
+  --accent: #ff6b4a;
+  --accent-hover: #ff8568;
+  --accent-soft: rgba(255, 107, 74, 0.17);
+  --accent-border: rgba(255, 107, 74, 0.36);
+
+  --green: #34d399;
+  --green-fill: #34d399;
+  --green-soft: rgba(52, 211, 153, 0.16);
+
+  --orange: #fb923c;
+  --orange-fill: #fb923c;
+  --orange-soft: rgba(251, 146, 60, 0.17);
+
+  --red: #fb7185;
+  --red-fill: #f43f5e;
+  --red-soft: rgba(244, 63, 94, 0.17);
+
+  --teal: #fbbf24;
+  --teal-fill: #fbbf24;
+  --teal-soft: rgba(251, 191, 36, 0.15);
+
+  --gold: #fbbf24;
+  --gold-bright: #fde68a;
+  --gold-soft: rgba(251, 191, 36, 0.16);
+  --gold-border: rgba(251, 191, 36, 0.34);
+
+  --violet: #f472b6;
+  --violet-soft: rgba(244, 114, 182, 0.16);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.38);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.46);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  html[data-theme='light'] {
+    --glass-bg: #ffffff;
+    --glass-bg-strong: #ffffff;
+    --dock-bg: #1f1916;
+  }
+  html[data-theme='dark'] {
+    --glass-bg: #1b1715;
+    --glass-bg-strong: #231e1b;
+    --dock-bg: #2a231f;
+  }
+}

@@ -1,0 +1,31 @@
+//! Control-plane `glass-master` library modules: auth, routes, state, WS gateway, and scheduler.
+
+pub mod adaptive;
+pub mod audit;
+pub mod auth;
+pub mod autoscale;
+pub mod backfill;
+pub mod backup;
+pub mod budget;
+pub mod cache;
+pub mod canary;
+pub mod clock;
+pub mod diagnostics;
+#[cfg(feature = "embed-static")]
+pub mod embedded_assets;
+pub mod live_config;
+pub mod metrics;
+pub mod patrol;
+pub mod perf;
+pub mod proxy_broker;
+pub mod release_watch;
+pub mod retention;
+pub mod routes;
+pub mod scheduler;
+pub mod shard;
+pub mod signing;
+pub mod state;
+pub mod tls;
+pub mod totp;
+pub mod watermark;
+pub mod ws;

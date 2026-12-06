@@ -1,0 +1,26 @@
+[Unit]
+Description=Glass host (Rust, native) on postmarketOS
+Documentation=file:/opt/glass/deploy/pmos-phone/README.md
+After=network-online.target
+Wants=network-online.target
+# Exit code 42 means "a verified self-update was installed, restart me": it must
+# count against the same restart budget as a crash, not be treated as success.
+StartLimitIntervalSec=1800
+StartLimitBurst=40
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/glass
+User=user
+Group=user
+Environment=RUST_LOG=info
+Environment=GLASS_MACHINE_ID=phone-munch
+ExecStart=/opt/glass/glass-host run --config /opt/glass/rust-host.yaml
+Restart=always
+RestartSec=10
+TimeoutStopSec=90
+KillMode=control-group
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target

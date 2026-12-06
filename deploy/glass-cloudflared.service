@@ -1,0 +1,17 @@
+[Unit]
+Description=Cloudflare Tunnel for glass-master human plane
+Documentation=file:/opt/glass/docs/runbooks/cloudflare-tunnel.md
+After=network-online.target glass-master.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+# Binaries from the Cloudflare apt repo land in /usr/bin; standalone installs use /usr/local/bin.
+ExecStart=/usr/bin/cloudflared --no-autoupdate --config /etc/cloudflared/config.yml tunnel run
+Restart=always
+RestartSec=5
+# Tunnel carries only the human-plane dashboard traffic.
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

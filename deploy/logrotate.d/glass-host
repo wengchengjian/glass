@@ -1,0 +1,9 @@
+/var/log/glass-host.log /var/log/glass-host.err {
+    weekly
+    rotate 4
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

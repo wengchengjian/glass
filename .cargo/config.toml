@@ -1,0 +1,6 @@
+[env]
+# ts-rs `#[ts(export)]` tests write the shared frontend contract here. Types are exported
+# only with `--features glass-core/ts-export,glass-master/ts-export`.
+TS_RS_EXPORT_DIR = { value = "frontend/src/types/generated", relative = true }
+# JSON carries i64/u64 as numbers; matching that keeps the frontend from needing BigInt.
+TS_RS_LARGE_INT = "number"

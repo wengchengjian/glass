@@ -1,0 +1,45 @@
+[package]
+name = "glass-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+db-sea = ["dep:sea-orm", "dep:glass-db-migration", "dep:tokio", "dep:zstd"]
+ts-export = ["dep:ts-rs"]
+
+[dependencies]
+base64.workspace = true
+chacha20poly1305.workspace = true
+chrono.workspace = true
+ed25519-dalek.workspace = true
+glass-db-migration = { path = "../glass-db-migration", optional = true }
+glass-proto = { path = "../glass-proto" }
+hex.workspace = true
+ml-dsa.workspace = true
+rand.workspace = true
+regex.workspace = true
+scrypt.workspace = true
+sea-orm = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, optional = true }
+ts-rs = { workspace = true, optional = true }
+url.workspace = true
+zstd = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest.workspace = true
+tokio.workspace = true

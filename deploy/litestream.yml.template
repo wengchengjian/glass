@@ -1,0 +1,41 @@
+# Litestream continuous WAL replication configuration template for glass-master.
+#
+# Rendered by `deploy/render-litestream.sh` into /etc/glass/litestream.yml (0600).
+# Values come from /etc/glass/litestream.env (0600, see deploy/litestream.env.example).
+# Do not edit the rendered file by hand: change the env file and re-render.
+#
+# Usage:
+#   sudo deploy/render-litestream.sh
+#   sudo litestream databases -config /etc/glass/litestream.yml   # config check
+#   sudo systemctl restart glass-master-litestream
+#
+# Deployment:
+#   - Use deploy/glass-master-litestream.service instead of
+#     deploy/glass-master-rust.service (never run both on one DB).
+#   - Disaster recovery: docs/runbooks/litestream-restore.md, or
+#     deploy/litestream-restore.sh (stops the unit, restores, integrity-checks,
+#     and restarts).
+#
+# Notes:
+#   - `catalog.db` contains only durable catalog assets, users, invite codes, encrypted credentials,
+#     configuration tables (model binaries, when used, live outside the database and
+#     `user_sessions` / `tasks` / telemetry live in ephemeral `runtime.db`).
+#   - Do NOT issue application-side `PRAGMA wal_checkpoint(TRUNCATE)` while Litestream is active;
+#     Litestream manages WAL checkpoints autonomously to preserve replication consistency.
+
+dbs:
+  # Must match `storage.catalog_db` in master.yaml exactly (Litestream restores by
+  # resolving this same path).
+  - path: /opt/glass/data/catalog.db
+    replicas:
+      - type: s3
+        bucket: ${LITESTREAM_BUCKET}
+        path: ${LITESTREAM_PATH}
+        endpoint: ${LITESTREAM_ENDPOINT}
+        region: ${LITESTREAM_REGION}
+        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+        sync-interval: 1s
+        retention: 72h
+        snapshot-interval: 6h
+        validation-interval: 12h
