@@ -52,6 +52,7 @@ const AdminView = lazyView(() => import('@/views/AdminView.vue'))
 const auth = useAuthStore()
 const app = useAppStore()
 const mappings = useMappingsStore()
+const isDemo = import.meta.env.MODE === 'pages' || import.meta.env.VITE_DEMO_MODE === '1'
 
 app.applyTheme(app.theme)
 
@@ -108,6 +109,7 @@ onUnmounted(() => {
     @done="app.dismissSplash()"
   />
   <ToastHost />
+  <div v-if="isDemo" class="demo-badge">静态演示 · 数据为合成</div>
 
   <template v-if="!auth.booted">
     <div class="boot-loader">
@@ -157,5 +159,25 @@ onUnmounted(() => {
   width: 100%;
   max-width: 400px;
   height: 320px;
+}
+.demo-badge {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .demo-badge {
+    bottom: 84px;
+  }
 }
 </style>

@@ -24,7 +24,7 @@ function stampBuildId(): { name: string; transformIndexHtml(html: string): strin
 export default defineConfig(({ mode }) => {
   const isPages = mode === 'pages' || process.env.VITE_DEPLOY_TARGET === 'pages'
   return {
-    base: isPages ? '/' : '/static/',
+    base: isPages ? './' : '/static/',
     plugins: [vue(), stampBuildId()],
     define: {
       __UI_BUILD_ID__: JSON.stringify(UI_BUILD_ID),

@@ -65,6 +65,21 @@ glass-master diag      --config examples/demo-master.yaml --window 1h
 glass-master targets   --config examples/demo-master.yaml list
 ```
 
+## 在线演示
+
+GitHub Pages 上有一个纯静态演示版本：
+
+<https://wengchengjian.github.io/glass/>
+
+它使用浏览器内的 mock API 和合成数据，账号、收藏、捡漏榜、分析页面都可以点开，
+但不会连接真实后端，也没有采集任务、WebSocket 或持久化。构建方式：
+
+```bash
+cd frontend && pnpm build:pages
+```
+
+部署工作流见 `.github/workflows/pages.yml`。
+
 ## 扩展点
 
 | Trait / 注册表 | 位置 | 说明 |
