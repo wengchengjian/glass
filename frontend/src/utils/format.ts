@@ -7,6 +7,10 @@ export const ROLE_BADGE_TEXT: Record<UserRole, string> = {
   member: 'MEMBER',
 }
 
+export const GAME_DOT_COLORS: Record<string, string> = {
+  'Demo Game': '#10b981',
+}
+
 export const UPDATE_PHASE_TEXT: Record<string, string> = {
   notified: '已下发',
   draining: '暂停接单·排空任务',
@@ -149,11 +153,5 @@ export function taskStatusInfo(status: string): { label: string; cls: string } {
 }
 
 export function isHighlightGold(h: string): boolean {
-  return (
-    h.includes('虚狩') ||
-    h.includes('满命') ||
-    h.includes('天赏') ||
-    h.includes('典藏') ||
-    h.includes('顶流')
-  )
+  return h.toLowerCase().includes('high')
 }

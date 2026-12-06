@@ -22,6 +22,14 @@ interface NavItem {
 const navItems = computed<NavItem[]>(() => {
   const all: NavItem[] = [
     { key: 'overview', label: '总览' },
+    {
+      key: 'bargains',
+      label: '捡漏榜',
+      badge: auth.isVipOrAdmin ? '20' : '5',
+    },
+    { key: 'accounts', label: '账号' },
+    { key: 'favorites', label: '收藏' },
+    { key: 'game', label: '分析' },
     { key: 'admin', label: '成员' },
     { key: 'settings', label: '设置' },
   ]
@@ -140,6 +148,22 @@ function triggerLogout(): void {
       </div>
 
       <div class="topbar-right">
+        <button
+          type="button"
+          class="icon-circle link-replay-btn"
+          aria-label="重播开屏动画"
+          title="重播开屏动画"
+          @click="app.replaySplash()"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M10 2.5L12.1 7.9L17.5 10L12.1 12.1L10 17.5L7.9 12.1L2.5 10L7.9 7.9L10 2.5Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
 
         <button
           type="button"
@@ -246,6 +270,35 @@ function triggerLogout(): void {
           <rect x="11" y="2.8" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.6" />
           <rect x="2.8" y="11" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.6" />
           <rect x="11" y="11" width="6.2" height="6.2" rx="1.8" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <svg v-else-if="item.key === 'bargains'" class="dock-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M10.8 2.6L4.5 11.2h4.7l-.7 6.2 6.8-8.8h-4.8l.3-6Z"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <svg v-else-if="item.key === 'accounts'" class="dock-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9.2" cy="9.2" r="5.6" stroke="currentColor" stroke-width="1.6" />
+          <path d="M13.6 13.6L17.2 17.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <svg v-else-if="item.key === 'favorites'" class="dock-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M10 3.2l2.1 4.2 4.6.7-3.3 3.2.8 4.6-4.2-2.2-4.2 2.2.8-4.6L3.3 8.1l4.6-.7L10 3.2Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <svg v-else-if="item.key === 'game'" class="dock-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M3.2 15.2L7.5 10.2l3.3 2.8 5.8-7.4"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
         <svg v-else-if="item.key === 'admin'" class="dock-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <circle cx="8" cy="7.2" r="3" stroke="currentColor" stroke-width="1.5" />

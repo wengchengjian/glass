@@ -27,7 +27,7 @@ const FILTERS = [
 const sourceOptions = computed(() => {
   const keys = Object.keys(mappings.sources || {})
   const codes = keys.length ? keys : ['demo-market', 'demo-exchange']
-  return [{ key: 'all', label: '全部数据源' }, ...codes.map((key) => ({ key, label: mappings.sourceName(key) }))]
+  return [{ key: 'all', label: '全部站点' }, ...codes.map((key) => ({ key, label: mappings.sourceName(key) }))]
 })
 
 function normalizeStatusKey(status: string): string {

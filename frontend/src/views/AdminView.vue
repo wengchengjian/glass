@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, shallowRef } from 'vue'
 import BaseModal from '@/components/common/BaseModal.vue'
-import PaginationBar from '@/components/common/PaginationBar.vue'
+import PaginationBar from '@/components/accounts/PaginationBar.vue'
 import { adminApi } from '@/api'
 import { useCopy } from '@/composables/useCopy'
 import { useAppStore } from '@/stores/app'
@@ -368,7 +368,7 @@ onMounted(() => {
         <label class="ctl">
           <span>赋予角色</span>
           <select v-model="form.role">
-            <option value="tenant">只读租户（总览）</option>
+            <option value="tenant">只读租户（捡漏榜+账号）</option>
             <option value="member">普通成员 (TOP5预览+账号)</option>
             <option value="vip">VIP 会员 (完整TOP20+拆解+趋势)</option>
             <option value="admin">管理员 (全权限+运维管理)</option>

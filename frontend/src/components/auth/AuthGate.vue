@@ -186,7 +186,7 @@ async function onRegister(): Promise<void> {
 
         <form v-if="mode === 'login'" class="auth-form" @submit.prevent="onLogin">
           <h1 class="auth-heading">欢迎回来</h1>
-          <p class="auth-desc">登录以访问采集集群控制台。</p>
+          <p class="auth-desc">登录以访问实时估值、捡漏榜单与采集集群。</p>
           <label class="ctl">
             <span>用户名</span>
             <input

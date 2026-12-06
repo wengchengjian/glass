@@ -1,6 +1,6 @@
 import { ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
-import type { TabKey } from '@/types/api'
+import type { TabKey, ValuationData } from '@/types/api'
 
 export type ThemeMode = 'dark' | 'light'
 
@@ -20,7 +20,23 @@ function readInitialTheme(): ThemeMode {
   return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
 }
 
-const TAB_KEYS: readonly TabKey[] = ['overview', 'admin', 'settings']
+function readSplashEnabled(): boolean {
+  try {
+    return localStorage.getItem('glass:splash') !== 'off'
+  } catch {
+    return true
+  }
+}
+
+const TAB_KEYS: readonly TabKey[] = [
+  'overview',
+  'bargains',
+  'accounts',
+  'favorites',
+  'game',
+  'admin',
+  'settings',
+]
 
 function tabFromHash(): TabKey | null {
   const raw = window.location.hash.replace(/^#\/?/, '')
@@ -29,16 +45,49 @@ function tabFromHash(): TabKey | null {
 
 export const useAppStore = defineStore('app', () => {
   const restoredTab = tabFromHash()
-  const activeTab = shallowRef<TabKey>(restoredTab ?? 'overview')
+  const activeTab = shallowRef<TabKey>(restoredTab ?? 'bargains')
   const hasRestoredTab = restoredTab !== null
   const theme = shallowRef<ThemeMode>(readInitialTheme())
   const clusterOnline = shallowRef(true)
 
+  // Cross-view game handoff
+  const bargainGame = shallowRef<string>('')
+  const analysisGame = shallowRef<string>('')
+
   // Global modals
+  const valuationOpen = shallowRef(false)
+  const valuationAccountId = shallowRef<number | null>(null)
+  const valuationPreloaded = shallowRef<{ data: ValuationData; elapsedMs?: number } | null>(null)
+  const valuationVipLocked = shallowRef(false)
+
   const execWorkerId = shallowRef<string | null>(null)
   const tasksModalOpen = shallowRef(false)
   const taskDetailId = shallowRef<number | null>(null)
   const passwordModalOpen = shallowRef(false)
+
+  // Boot splash animation state (plays on fresh page load and can be replayed)
+  const splashEnabled = shallowRef(readSplashEnabled())
+  const splashVisible = shallowRef(splashEnabled.value)
+  const splashSeq = shallowRef(1)
+
+  function dismissSplash(): void {
+    splashVisible.value = false
+  }
+
+  function replaySplash(): void {
+    splashSeq.value += 1
+    splashVisible.value = true
+  }
+
+  function setSplashEnabled(enabled: boolean): void {
+    splashEnabled.value = enabled
+    try {
+      localStorage.setItem('glass:splash', enabled ? 'on' : 'off')
+    } catch {
+      /* ignore */
+    }
+    if (!enabled) splashVisible.value = false
+  }
 
   // Toasts
   const toasts = ref<ToastItem[]>([])
@@ -94,6 +143,36 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
+  function goToBargains(game?: string): void {
+    if (game) bargainGame.value = game
+    switchTab('bargains')
+  }
+
+  function openValuation(accountId: number): void {
+    valuationVipLocked.value = false
+    valuationPreloaded.value = null
+    valuationAccountId.value = accountId
+    valuationOpen.value = true
+  }
+
+  function openValuationData(data: ValuationData, elapsedMs?: number): void {
+    valuationVipLocked.value = false
+    valuationAccountId.value = data.account_id
+    valuationPreloaded.value = { data, elapsedMs }
+    valuationOpen.value = true
+  }
+
+  function openValuationVipRequired(): void {
+    valuationAccountId.value = null
+    valuationPreloaded.value = null
+    valuationVipLocked.value = true
+    valuationOpen.value = true
+  }
+
+  function closeValuation(): void {
+    valuationOpen.value = false
+  }
+
   function openExec(workerId: string): void {
     execWorkerId.value = workerId
   }
@@ -115,19 +194,36 @@ export const useAppStore = defineStore('app', () => {
     hasRestoredTab,
     theme,
     clusterOnline,
+    bargainGame,
+    analysisGame,
+    valuationOpen,
+    valuationAccountId,
+    valuationPreloaded,
+    valuationVipLocked,
     execWorkerId,
     tasksModalOpen,
     taskDetailId,
     passwordModalOpen,
+    splashVisible,
+    splashEnabled,
+    splashSeq,
     toasts,
     notify,
     dismissToast,
+    dismissSplash,
+    replaySplash,
+    setSplashEnabled,
     applyTheme,
     toggleTheme,
     switchTab,
     syncHash,
     applyTab,
     tabFromHash,
+    goToBargains,
+    openValuation,
+    openValuationData,
+    openValuationVipRequired,
+    closeValuation,
     openExec,
     closeExec,
     openTaskDetail,

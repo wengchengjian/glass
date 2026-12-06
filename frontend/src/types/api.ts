@@ -1,8 +1,21 @@
-// Shared API types for the dashboard.
+// Wire types generated from the Rust structs (ts-rs). Regenerate with:
+//   cargo test -p glass-proto -p glass-master -p glass-core -- export_bindings
+import type { AccountRow } from './generated/AccountRow'
+import type { BargainItem as GeneratedBargainItem } from './generated/BargainItem'
+
+export type { AccountRow, GeneratedBargainItem }
+export type { MasterEvent } from './generated/MasterEvent'
 
 export type UserRole = 'admin' | 'tenant' | 'vip' | 'member'
 
-export type TabKey = 'overview' | 'admin' | 'settings'
+export type TabKey =
+  | 'overview'
+  | 'bargains'
+  | 'accounts'
+  | 'favorites'
+  | 'game'
+  | 'admin'
+  | 'settings'
 
 export interface User {
   id: number
@@ -48,16 +61,201 @@ export interface SchemaFilter {
   tag?: string
 }
 
+export interface AgentCapability {
+  enabled: boolean
+  progression: boolean
+  constellation: string
+  refinement: string
+  c_max: number
+  r_max: number
+}
+
 export interface GameSchema {
   filters?: SchemaFilter[]
   dimensions?: Array<{ key: string; label: string; kind?: 'num' | 'text' }>
+  agent?: AgentCapability
+}
+
+export interface HotPick {
+  name: string
+  c: number
+  r: number
 }
 
 export interface MappingsResponse {
   sources: Record<string, string>
   games: Record<string, Record<string, string>>
   schemas?: Record<string, GameSchema>
+  hot_picks?: Record<string, HotPick[]>
   computed?: Record<string, Array<{ id: string; label: string; expr: string }>>
+}
+
+export interface AgentOption {
+  name: string
+  count: number
+}
+
+export interface MarketDayPoint {
+  day: string
+  new_count: number
+  delisted: number
+  inventory: number
+  p25: number | null
+  median: number | null
+  p75: number | null
+}
+
+export interface MarketBandDay {
+  day: string
+  counts: [number, number, number, number, number]
+}
+
+export interface MarketHistBucket {
+  label: string
+  count: number
+}
+
+export interface MarketAgentLevel {
+  c: number
+  count: number
+  median: number
+}
+
+export interface MarketAgentLadder {
+  name: string
+  total: number
+  median: number
+  levels: MarketAgentLevel[]
+}
+
+export interface MarketOverview {
+  days: number
+  daily: MarketDayPoint[]
+  bands: MarketBandDay[]
+  dom: MarketHistBucket[]
+  dom_median: number
+  hours: MarketHistBucket[]
+  agents: MarketAgentLadder[]
+  valuation: MarketHistBucket[]
+}
+
+export interface ComputedValue {
+  label: string
+  value: number
+}
+
+export interface AccountItem extends AccountRow {
+  url?: string | null
+  predicted_price?: number | null
+  price_gap?: number | null
+  favorite?: boolean
+  summary?: {
+    level?: number
+    rarity?: number
+  }
+  computed?: ComputedValue[]
+  tags?: string[]
+}
+
+export interface AccountsResponse {
+  items: AccountItem[]
+  total: number
+  page: number
+  size: number
+}
+
+export interface BargainItem extends GeneratedBargainItem {
+  url?: string | null
+}
+
+export interface BargainsResponse {
+  game: string
+  engine: string
+  model_note?: string
+  sample_pool: number
+  items: BargainItem[]
+  locked_count?: number
+  preview_limit?: number
+}
+
+export interface ValuationComponent {
+  key: string
+  label: string
+  detail?: string
+  category?: string
+  amount: number
+  pct: number
+}
+
+export interface ValuationData {
+  account_id: number
+  game?: string
+  source?: string
+  source_name?: string
+  title?: string
+  url?: string | null
+  engine?: string
+  price?: number | null
+  list_p50?: number | null
+  fair_p25?: number | null
+  fair_p50?: number | null
+  fair_p75?: number | null
+  debiased_delta?: number | null
+  haggle_discount_pct?: number | null
+  net_profit?: number | null
+  safe_profit?: number | null
+  saving?: number | null
+  upside_pct?: number | null
+  roi_pct?: number | null
+  value_ratio?: number | null
+  score?: number | null
+  is_bargain?: boolean
+  risk_flags?: string[]
+  components?: ValuationComponent[]
+}
+
+export interface ComparableAccount {
+  account_id: number
+  source: string
+  source_name?: string
+  title: string
+  url?: string | null
+  price: number
+  fair_p50?: number | null
+  is_active: boolean
+  sold_status?: string
+  similarity_pct: number
+  price_diff?: number | null
+  price_diff_pct?: number | null
+  summary?: string
+  risk_flags?: string[]
+}
+
+export interface ComparableSummary {
+  count: number
+  median_price?: number | null
+  sold_median_price?: number | null
+  vs_median_pct?: number | null
+}
+
+export interface AccountComparablesResponse {
+  account_id: number
+  game?: string
+  target_price?: number | null
+  summary: ComparableSummary
+  items: ComparableAccount[]
+}
+
+export interface PriceTrendPoint {
+  day: string
+  p25: number
+  median: number | null
+  p75: number
+  min: number
+  max: number
+  premium?: number | null
+  n: number
+  baseline?: number | null
 }
 
 export type WorkerStatus = 'online' | 'sleeping' | 'draining' | 'updating' | 'offline'
@@ -310,7 +508,7 @@ export interface CrawlSource {
   updated_at?: string | null
   /** Observed crawlability; absent/unknown until the master records a result. */
   health?: 'unknown' | 'healthy' | 'degraded' | 'broken'
-  /** Latest structural failure reason (`blocked`, `fatal`, `auth_expired`). */
+  /** Latest structural failure reason (`waf`, `fatal`, `auth_expired`). */
   health_reason?: string | null
   /** When the current health state began. */
   health_since?: string | null
@@ -436,7 +634,7 @@ export interface AdaptiveReport {
   attempts: number
   requests: number
   valid_pages: number
-  valid_details: number
+  business_valid_pages: number
   blocked: number
   blocked_egress: number
   leases: number
@@ -583,6 +781,16 @@ export interface BackupProgress {
   details?: number | null
   error?: string | null
   started_at?: string | null
+}
+
+export interface CloudBackupStatus {
+  enabled: boolean
+  ready: boolean
+  mode?: string
+  remote?: string
+  error?: string
+  quota?: { free: number; total: number }
+  last_upload?: { status: string; at?: string }
 }
 
 export interface InviteItem {

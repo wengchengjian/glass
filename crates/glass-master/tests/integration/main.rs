@@ -6,6 +6,7 @@
 
 mod common;
 
+mod demo_api;
 mod dst_protocol;
 mod dst_state_machines;
 mod phase0_hardening;

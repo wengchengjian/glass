@@ -129,12 +129,16 @@ impl GameValuer for DemoValuer {
             value_ratio,
             components: vec![
                 ValuationComponent {
+                    label: "Base".to_owned(),
+                    value: 100.0,
+                },
+                ValuationComponent {
                     label: "Level".to_owned(),
-                    value: level,
+                    value: 25.0 * level,
                 },
                 ValuationComponent {
                     label: "Rarity".to_owned(),
-                    value: rarity,
+                    value: 10.0 * rarity,
                 },
             ],
             highlights,

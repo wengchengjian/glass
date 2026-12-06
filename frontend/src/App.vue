@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, onUnmounted, watch, type Component } from 'vue'
 import AppNav from '@/components/common/AppNav.vue'
+import BootSplash from '@/components/common/BootSplash.vue'
 import TenantWatermark from '@/components/common/TenantWatermark.vue'
 import ToastHost from '@/components/common/ToastHost.vue'
 import AuthGate from '@/components/auth/AuthGate.vue'
@@ -8,11 +9,13 @@ import PasswordModal from '@/components/auth/PasswordModal.vue'
 import TotpSetupModal from '@/components/auth/TotpSetupModal.vue'
 import DeviceApprovalModal from '@/components/auth/DeviceApprovalModal.vue'
 import ReauthHost from '@/components/auth/ReauthHost.vue'
+import ValuationModal from '@/components/bargains/ValuationModal.vue'
 import ExecTerminalModal from '@/components/overview/ExecTerminalModal.vue'
 import AllTasksModal from '@/components/overview/AllTasksModal.vue'
 import TaskDetailModal from '@/components/overview/TaskDetailModal.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
+import { useMappingsStore } from '@/stores/mappings'
 import { reloadIfStaleUi } from '@/utils/buildCheck'
 
 function isChunkLoadError(error: unknown): boolean {
@@ -40,11 +43,15 @@ function lazyView(loader: () => Promise<Component>) {
 }
 
 const OverviewView = lazyView(() => import('@/views/OverviewView.vue'))
+const BargainsView = lazyView(() => import('@/views/BargainsView.vue'))
+const AccountsView = lazyView(() => import('@/views/AccountsView.vue'))
+const GameAnalysisView = lazyView(() => import('@/views/GameAnalysisView.vue'))
 const SettingsView = lazyView(() => import('@/views/SettingsView.vue'))
 const AdminView = lazyView(() => import('@/views/AdminView.vue'))
 
 const auth = useAuthStore()
 const app = useAppStore()
+const mappings = useMappingsStore()
 
 app.applyTheme(app.theme)
 
@@ -54,6 +61,7 @@ function enterApp(): void {
   } else {
     app.syncHash()
   }
+  void mappings.ensureLoaded()
 }
 
 // AuthGate unmounts as soon as `isAuthenticated` flips, so its `authenticated`
@@ -78,6 +86,7 @@ function onHashChange(): void {
 
 async function onLogout(): Promise<void> {
   await auth.logout()
+  mappings.reset()
   app.notify('已退出登录', 'info')
 }
 
@@ -93,6 +102,11 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <BootSplash
+    v-if="app.splashVisible"
+    :key="app.splashSeq"
+    @done="app.dismissSplash()"
+  />
   <ToastHost />
 
   <template v-if="!auth.booted">
@@ -108,12 +122,19 @@ onUnmounted(() => {
     <TenantWatermark v-if="auth.user?.role === 'tenant'" />
 
     <main id="app-main" class="app-main" tabindex="-1">
-      <OverviewView v-if="app.activeTab === 'overview'" />
+      <OverviewView v-if="app.activeTab === 'overview' && auth.canAccessTab('overview')" />
+      <BargainsView v-else-if="app.activeTab === 'bargains'" />
+      <AccountsView
+        v-else-if="app.activeTab === 'accounts' || app.activeTab === 'favorites'"
+        :favorites-only="app.activeTab === 'favorites'"
+      />
+      <GameAnalysisView v-else-if="app.activeTab === 'game' && auth.canAccessTab('game')" />
       <AdminView v-else-if="app.activeTab === 'admin' && auth.canAccessTab('admin')" />
-      <SettingsView v-else-if="app.activeTab === 'settings'" />
-      <OverviewView v-else />
+      <SettingsView v-else-if="app.activeTab === 'settings' && auth.canAccessTab('settings')" />
+      <BargainsView v-else />
     </main>
 
+    <ValuationModal />
     <PasswordModal />
     <TotpSetupModal />
     <DeviceApprovalModal />

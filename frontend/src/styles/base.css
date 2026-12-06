@@ -76,7 +76,7 @@ textarea {
   text-align: right;
 }
 
-/* ---------- Liquid Glass Floating Surface ---------- */
+/* ---------- Liquid Glass Floating Surface (Chrome Only) ---------- */
 .liquid-glass {
   background: var(--glass-bg);
   border: 1px solid var(--glass-hairline);

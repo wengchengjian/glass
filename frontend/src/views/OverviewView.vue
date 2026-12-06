@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import IosSegmented, { type SegmentedOption } from '@/components/common/IosSegmented.vue'
+import OverviewBentoGrid from '@/components/overview/OverviewBentoGrid.vue'
 import NodesPanel from '@/components/overview/NodesPanel.vue'
+import SiteLoadPanel from '@/components/overview/SiteLoadPanel.vue'
+import CrawlValvesPanel from '@/components/overview/CrawlValvesPanel.vue'
 import RecentTasksPanel from '@/components/overview/RecentTasksPanel.vue'
 import ProxyPoolPanel from '@/components/overview/ProxyPoolPanel.vue'
-import AdaptiveModal from '@/components/overview/AdaptiveModal.vue'
+import SourceCatalog from '@/components/overview/SourceCatalog.vue'
 import { clusterApi } from '@/api'
 import { usePolling } from '@/composables/usePolling'
 import { useAppStore } from '@/stores/app'
@@ -14,6 +17,7 @@ import type {
   HostNode,
   OverviewResponse,
   SchedulerMetricsResponse,
+  SchedulerWindow,
   WorkerNode,
 } from '@/types/api'
 
@@ -23,12 +27,21 @@ const mappings = useMappingsStore()
 const ov = shallowRef<OverviewResponse | null>(null)
 const hosts = shallowRef<HostNode[]>([])
 const sources = shallowRef<CrawlSource[]>([])
+const schedulerWindow = shallowRef<SchedulerWindow>('1h')
+const selectedSource = shallowRef('')
 const schedulerMetrics = shallowRef<SchedulerMetricsResponse | null>(null)
+const metricsLoading = shallowRef(false)
 const errMsg = shallowRef('')
-const opsTab = shallowRef<'nodes' | 'tasks' | 'proxy'>('nodes')
-const adaptiveOpen = shallowRef(false)
+const catalogOpen = shallowRef(false)
+const opsTab = shallowRef<'nodes' | 'sites' | 'valves' | 'tasks' | 'proxy'>('nodes')
 let overviewSeq = 0
 
+const hasProxy = computed(() => {
+  const p = ov.value?.proxy
+  return Boolean(p?.configured || p?.enabled || p?.leases?.length)
+})
+
+// Authoritatively reconcile worker online status against parent host connectivity & heartbeat freshness
 const effectiveNodes = computed<WorkerNode[]>(() => {
   const hostOnlineMap = new Map<string, boolean>()
   for (const h of hosts.value || []) {
@@ -61,25 +74,11 @@ const onlineHostBadge = computed(() => {
   return effectiveNodes.value.filter((n) => n.status !== 'offline').length + 1
 })
 
-const summary = computed(() => {
-  const tasks = ov.value?.tasks
-  return {
-    total: ov.value?.stats?.total ?? 0,
-    sources: sources.value.length,
-    pending: tasks?.summary?.pending ?? 0,
-    leased: tasks?.summary?.leased ?? 0,
-    dead: tasks?.summary?.dead ?? 0,
-  }
-})
-
-const hasProxy = computed(() => {
-  const p = ov.value?.proxy
-  return Boolean(p?.configured || p?.enabled || p?.leases?.length)
-})
-
-const opsTabOptions = computed<SegmentedOption<'nodes' | 'tasks' | 'proxy'>[]>(() => {
-  const opts: SegmentedOption<'nodes' | 'tasks' | 'proxy'>[] = [
+const opsTabOptions = computed<SegmentedOption<'nodes' | 'sites' | 'valves' | 'tasks' | 'proxy'>[]>(() => {
+  const opts: SegmentedOption<'nodes' | 'sites' | 'valves' | 'tasks' | 'proxy'>[] = [
     { value: 'nodes', label: '节点集群', badge: onlineHostBadge.value },
+    { value: 'sites', label: '站点负载' },
+    { value: 'valves', label: '采集阀门' },
     { value: 'tasks', label: '最近任务', badge: ov.value?.tasks?.items?.length || undefined },
   ]
   if (hasProxy.value) {
@@ -95,23 +94,44 @@ const opsTabOptions = computed<SegmentedOption<'nodes' | 'tasks' | 'proxy'>[]>((
 async function loadOverview(): Promise<void> {
   const seq = ++overviewSeq
   await mappings.ensureLoaded()
+  const activeWindow = schedulerWindow.value
   try {
     const [overview, hostList, sched] = await Promise.all([
       clusterApi.overview(),
       clusterApi.hosts().catch(() => [] as HostNode[]),
-      clusterApi.schedulerMetrics('1h').catch(() => null),
+      clusterApi.schedulerMetrics(activeWindow).catch(() => null),
     ])
     if (seq !== overviewSeq) return
     ov.value = overview
     hosts.value = hostList
     sources.value = overview.crawl_sources || []
-    if (sched) schedulerMetrics.value = sched
+    if (sched && schedulerWindow.value === activeWindow) {
+      schedulerMetrics.value = sched
+    }
     app.clusterOnline = true
     errMsg.value = ''
   } catch (e) {
     if (seq !== overviewSeq) return
     app.clusterOnline = false
     errMsg.value = e instanceof Error ? e.message : '加载总览失败'
+  }
+}
+
+async function onWindowChange(next: SchedulerWindow): Promise<void> {
+  if (schedulerWindow.value === next) return
+  schedulerWindow.value = next
+  metricsLoading.value = true
+  try {
+    const res = await clusterApi.schedulerMetrics(next)
+    if (schedulerWindow.value === next) {
+      schedulerMetrics.value = res
+    }
+  } catch {
+    /* keep existing data */
+  } finally {
+    if (schedulerWindow.value === next) {
+      metricsLoading.value = false
+    }
   }
 }
 
@@ -123,40 +143,21 @@ usePolling(loadOverview, { intervalMs: 10_000, immediate: true })
     <div v-if="errMsg && !ov" class="empty-state">{{ errMsg }}</div>
 
     <template v-else>
-      <header class="overview-head">
-        <div>
-          <h1>集群总览</h1>
-          <p class="faint">分布式采集控制面 · 只读示例数据源</p>
-        </div>
-        <button type="button" class="btn" @click="adaptiveOpen = true">自适应调速</button>
-      </header>
-
-      <div class="stat-grid">
-        <article class="card stat-card">
-          <span class="faint">收录条目</span>
-          <b class="tnum">{{ summary.total.toLocaleString('zh-CN') }}</b>
-        </article>
-        <article class="card stat-card">
-          <span class="faint">数据源</span>
-          <b class="tnum">{{ summary.sources }}</b>
-        </article>
-        <article class="card stat-card">
-          <span class="faint">待领任务</span>
-          <b class="tnum">{{ summary.pending }}</b>
-        </article>
-        <article class="card stat-card">
-          <span class="faint">执行中</span>
-          <b class="tnum">{{ summary.leased }}</b>
-        </article>
-        <article class="card stat-card">
-          <span class="faint">死信</span>
-          <b class="tnum" :class="{ 'text-red': summary.dead > 0 }">{{ summary.dead }}</b>
-        </article>
-        <article class="card stat-card">
-          <span class="faint">在线节点</span>
-          <b class="tnum">{{ onlineHostBadge }}</b>
-        </article>
-      </div>
+      <OverviewBentoGrid
+        :ov="ov"
+        :metrics="schedulerMetrics"
+        :loading="metricsLoading"
+        :window="schedulerWindow"
+        :selected-source="selectedSource"
+        :nodes="effectiveNodes"
+        :hosts="hosts"
+        :sources="sources"
+        :detail-progress="ov?.detail_progress || []"
+        @update:window="onWindowChange"
+        @update:selected-source="selectedSource = $event"
+        @open-catalog="catalogOpen = true"
+        @refresh="loadOverview"
+      />
 
       <section class="card ops-card">
         <div class="ops-header">
@@ -173,10 +174,26 @@ usePolling(loadOverview, { intervalMs: 10_000, immediate: true })
             :tasks="ov?.tasks"
             @refresh="loadOverview"
           />
+          <SiteLoadPanel
+            v-else-if="opsTab === 'sites'"
+            :metrics="schedulerMetrics"
+            :tasks="ov?.tasks"
+            :sources="sources"
+            :is-leader="ov?.leader?.is_leader !== false"
+            @refresh="loadOverview"
+          />
+          <CrawlValvesPanel
+            v-else-if="opsTab === 'valves'"
+            :targets="ov?.crawl_targets || []"
+            :sources="sources"
+            :detail-progress="ov?.detail_progress || []"
+            :selected-source="selectedSource"
+            @refresh="loadOverview"
+          />
           <RecentTasksPanel
             v-else-if="opsTab === 'tasks'"
             :tasks="ov?.tasks?.items || []"
-            selected-source=""
+            :selected-source="selectedSource"
           />
           <ProxyPoolPanel
             v-else-if="opsTab === 'proxy' && hasProxy"
@@ -188,43 +205,19 @@ usePolling(loadOverview, { intervalMs: 10_000, immediate: true })
       </section>
     </template>
 
-    <AdaptiveModal
-      :open="adaptiveOpen"
-      :is-leader="ov?.leader?.is_leader !== false"
-      @close="adaptiveOpen = false"
-      @saved="loadOverview"
+    <SourceCatalog
+      v-if="ov"
+      :open="catalogOpen"
+      :sources="sources"
+      :targets="ov.crawl_targets || []"
+      :is-leader="ov?.leader?.leader === 'self'"
+      @refresh="loadOverview"
+      @close="catalogOpen = false"
     />
   </section>
 </template>
 
 <style scoped>
-.overview-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-.overview-head h1 {
-  margin: 0 0 4px;
-  font-size: 24px;
-}
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px;
-}
-.stat-card b {
-  font-size: 24px;
-}
 .ops-card {
   display: flex;
   flex-direction: column;

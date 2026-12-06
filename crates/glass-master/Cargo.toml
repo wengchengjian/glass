@@ -27,7 +27,9 @@ clap.workspace = true
 flate2.workspace = true
 futures-util.workspace = true
 glass-core = { path = "../glass-core", features = ["db-sea"] }
+glass-db-migration = { path = "../glass-db-migration" }
 glass-proto = { path = "../glass-proto" }
+glass-valuer = { path = "../glass-valuer" }
 hex.workspace = true
 hmac.workspace = true
 libc.workspace = true

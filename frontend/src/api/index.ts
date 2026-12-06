@@ -1,27 +1,34 @@
 import { apiRequest } from './client'
 import type {
+  AccountComparablesResponse,
+  AccountsResponse,
   AdaptiveMode,
   AdaptiveStatus,
   AdminUserItem,
+  AgentOption,
   AuditEventItem,
   AuthResponse,
   AuthStatus,
   AutoscaleStatus,
   BackupItem,
   BackupProgress,
-  CrawlDiagnostics,
+  BargainsResponse,
   CrawlSource,
   CrawlSourceListResponse,
+  CrawlDiagnostics,
   CrawlTarget,
   CredentialStatus,
   HostNode,
+  HotPick,
   InviteItem,
   LiveConfig,
+  MarketOverview,
   MappingsResponse,
   OverviewResponse,
   PatrolReport,
   PatrolStatusResponse,
   PerformanceSnapshot,
+  PriceTrendPoint,
   ProxyPoolEndpoint,
   ProxyPoolStatus,
   ReauthResponse,
@@ -34,6 +41,7 @@ import type {
   UpdateState,
   UserDevice,
   UserRole,
+  ValuationData,
   WorkerNode,
 } from '@/types/api'
 
@@ -113,9 +121,105 @@ export const authApi = {
     }),
 }
 
+export const accountsApi = {
+  mappings: () => apiRequest<MappingsResponse>('/api/mappings', { cache: 'default' }),
+  agents: (game: string) => {
+    const q = game ? `?game=${encodeURIComponent(game)}` : ''
+    return apiRequest<{ items: AgentOption[] }>(`/api/agents${q}`)
+  },
+  list: (params: URLSearchParams, signal?: AbortSignal) =>
+    apiRequest<AccountsResponse>(`/api/accounts?${params.toString()}`, { signal }),
+  favorite: (accountId: number, on: boolean) =>
+    apiRequest<{ ok: boolean }>(`/api/favorites/${accountId}`, {
+      method: on ? 'POST' : 'DELETE',
+    }),
+}
+
+export const bargainsApi = {
+  list: (
+    game: string,
+    opts: {
+      minPrice: number
+      maxPrice?: number | string
+      includeRisky: boolean
+      sortBy: string
+      refresh?: boolean
+      source?: string
+      keyword?: string
+      filters?: string
+      favorite?: boolean
+    },
+    signal?: AbortSignal,
+  ) => {
+    const params = new URLSearchParams({
+      limit: '20',
+      min_price: String(opts.minPrice),
+      include_risky: opts.includeRisky ? 'true' : 'false',
+      sort_by: opts.sortBy || 'composite',
+    })
+    if (opts.maxPrice !== undefined && opts.maxPrice !== '') {
+      params.set('max_price', String(opts.maxPrice))
+    }
+    if (opts.source) params.set('source', opts.source)
+    if (opts.keyword) params.set('keyword', opts.keyword)
+    if (opts.filters) params.set('filters', opts.filters)
+    if (opts.favorite) params.set('favorite', '1')
+    if (opts.refresh) params.set('refresh', 'true')
+    return apiRequest<BargainsResponse>(
+      `/api/games/${encodeURIComponent(game)}/bargains?${params.toString()}`,
+      { signal },
+    )
+  },
+  valuation: (accountId: number) =>
+    apiRequest<ValuationData>(`/api/accounts/${encodeURIComponent(accountId)}/valuation`),
+  comparables: (accountId: number) =>
+    apiRequest<AccountComparablesResponse>(
+      `/api/accounts/${encodeURIComponent(accountId)}/comparables`,
+    ),
+}
+
+export const gameApi = {
+  market: (game: string, days = 30, fresh = false) =>
+    apiRequest<MarketOverview>(
+      `/api/games/${encodeURIComponent(game)}/market?days=${days}${fresh ? '&fresh=true' : ''}`,
+    ),
+  priceTrend: (
+    game: string,
+    opts: {
+      days?: number
+      agent?: string
+      constellationMin?: number
+      refineMin?: number
+      source?: string
+      keyword?: string
+      minPrice?: string | number
+      maxPrice?: string | number
+      filters?: string
+    },
+  ) => {
+    const params = new URLSearchParams({ days: String(opts.days ?? 30) })
+    if (opts.agent) {
+      params.set('agent', opts.agent)
+      params.set('constellation_min', String(opts.constellationMin ?? 0))
+      params.set('refine_min', String(opts.refineMin ?? 0))
+    }
+    if (opts.source) params.set('source', opts.source)
+    if (opts.keyword) params.set('keyword', opts.keyword)
+    if (opts.minPrice !== undefined && opts.minPrice !== '') {
+      params.set('min_price', String(opts.minPrice))
+    }
+    if (opts.maxPrice !== undefined && opts.maxPrice !== '') {
+      params.set('max_price', String(opts.maxPrice))
+    }
+    if (opts.filters) params.set('filters', opts.filters)
+    return apiRequest<{ items: PriceTrendPoint[] }>(
+      `/api/games/${encodeURIComponent(game)}/price-trend?${params.toString()}`,
+    )
+  },
+}
+
 export const clusterApi = {
   overview: () => apiRequest<OverviewResponse>('/api/overview', {}),
-  mappings: () => apiRequest<MappingsResponse>('/api/mappings', { cache: 'default' }),
   leader: () =>
     apiRequest<{ instance_id?: string; leader?: string; is_leader?: boolean; mode?: string }>(
       '/api/cluster/leader',
@@ -318,15 +422,18 @@ export const clusterApi = {
     }),
   performance: () => apiRequest<PerformanceSnapshot>('/api/performance', {}),
   settings: () =>
-    apiRequest<{ query_window_days: number; daily_proxy_budget: number }>('/api/settings'),
-  saveSettings: (queryWindowDays: number, dailyProxyBudget?: number) =>
-    apiRequest<{ query_window_days: number; daily_proxy_budget: number }>('/api/settings', {
-      method: 'PUT',
-      body: {
-        query_window_days: queryWindowDays,
-        ...(dailyProxyBudget !== undefined ? { daily_proxy_budget: dailyProxyBudget } : {}),
+    apiRequest<{ query_window_days: number; hot_picks: Record<string, HotPick[]> }>('/api/settings'),
+  saveSettings: (
+    queryWindowDays: number,
+    hotPicks?: Record<string, HotPick[]>,
+  ) =>
+    apiRequest<{ query_window_days: number; hot_picks: Record<string, HotPick[]> }>(
+      '/api/settings',
+      {
+        method: 'PUT',
+        body: { query_window_days: queryWindowDays, ...(hotPicks ? { hot_picks: hotPicks } : {}) },
       },
-    }),
+    ),
   backups: () => apiRequest<{ items: BackupItem[] }>('/api/admin/backups', {}),
   createBackup: () =>
     apiRequest<{ started: boolean }>('/api/admin/backup', {

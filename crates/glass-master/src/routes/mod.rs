@@ -4,11 +4,13 @@ mod adaptive;
 mod admin;
 mod cluster;
 mod crawl;
+mod demo;
 
 use adaptive::*;
 use admin::*;
 use cluster::*;
 use crawl::*;
+use demo::*;
 
 #[cfg(not(feature = "embed-static"))]
 use std::path::Path;
@@ -184,6 +186,16 @@ pub(super) fn human_routes() -> Router<Arc<MasterState>> {
         .route("/api/cluster/updates", get(cluster_updates_handler))
         .route("/api/cluster/update", post(trigger_update_handler))
         .route("/api/mappings", get(mappings_handler))
+        .route("/api/accounts", get(accounts_handler))
+        .route("/api/accounts/{id}/valuation", get(valuation_handler))
+        .route("/api/accounts/{id}/comparables", get(comparables_handler))
+        .route(
+            "/api/favorites/{id}",
+            post(add_favorite_handler).delete(remove_favorite_handler),
+        )
+        .route("/api/games/{game}/bargains", get(bargains_handler))
+        .route("/api/games/{game}/market", get(market_handler))
+        .route("/api/games/{game}/price-trend", get(price_trend_handler))
         .route("/api/stats", get(stats_handler))
         .route("/api/stats/trend", get(stats_trend_handler))
         .route("/api/export/accounts", get(export_accounts_handler))
@@ -662,10 +674,9 @@ fn export_rows_csv(rows: &[glass_core::db_sea::SeaAccountExportRow]) -> String {
 
 /// Returns the source/game registry and search schema used by the dashboard.
 pub(super) async fn mappings_handler(
-    State(state): State<Arc<MasterState>>,
-    headers: HeaderMap,
+    _user: AuthUser,
+    State(_state): State<Arc<MasterState>>,
 ) -> Result<Json<Value>, ApiError> {
-    require_cluster_or_admin(&state, &headers).await?;
     let mut sources = serde_json::Map::new();
     for source in glass_proto::Source::ALL {
         sources.insert(source.as_str().to_owned(), json!(source.display_name()));
@@ -674,6 +685,7 @@ pub(super) async fn mappings_handler(
         "sources": sources,
         "games": glass_core::games::games_mapping(),
         "schemas": glass_core::search_schema::search_schema(),
+        "hot_picks": {},
         "computed": {},
     })))
 }

@@ -26,12 +26,17 @@ export const useAuthStore = defineStore('auth', () => {
 
   function canAccessTab(tab: TabKey): boolean {
     if (!user.value) return false
-    if (tab === 'admin') return user.value.role === 'admin'
+    if (tab === 'overview' || tab === 'admin' || tab === 'settings') {
+      return user.value.role === 'admin'
+    }
+    if (tab === 'game') {
+      return user.value.role === 'vip' || user.value.role === 'admin'
+    }
     return true
   }
 
   function defaultLandingTab(): TabKey {
-    return 'overview'
+    return user.value?.role === 'admin' ? 'overview' : 'bargains'
   }
 
   async function refreshBootstrapStatus(): Promise<void> {

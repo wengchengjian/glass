@@ -221,11 +221,12 @@ const MODE_OPTIONS: Array<{ value: AdaptiveMode; label: string }> = [
             封禁 {{ (row.block_rate * 100).toFixed(2) }}% / 目标 {{ (row.target_block_rate * 100).toFixed(1) }}%
           </span>
           <span class="faint">有效页/租约 {{ row.pages_per_lease.toFixed(2) }}</span>
-          <span class="faint">有效详情 {{ row.valid_details }}</span>
+          <span class="faint">业务有效 {{ row.business_valid_pages }}</span>
           <span class="faint">样本 {{ row.attempts }}</span>
           <span class="faint">被封出口 {{ row.blocked_egress }}</span>
           <span class="faint mono">
-            ceiling {{ row.ceiling_interval_ms ?? '基准' }}ms · 建议 {{ row.suggested_interval_ms ?? '—' }}ms
+            {{ row.ceiling_interval_ms == null ? 'ceiling 基准' : `ceiling ${row.ceiling_interval_ms}ms` }}
+            · 建议 {{ row.suggested_interval_ms == null ? '—' : `${row.suggested_interval_ms}ms` }}
           </span>
         </div>
 
@@ -261,7 +262,10 @@ const MODE_OPTIONS: Array<{ value: AdaptiveMode; label: string }> = [
               :disabled="!props.isLeader || saving === row.source"
             />
           </label>
-          <span class="faint">ceiling 留空 = 回到基准；基准由站点调速的 rate_ms 决定。</span>
+          <span class="faint">
+            ceiling 留空 = 回到基准；基准由站点调速的 rate_ms 决定。自动模式按 ceiling
+            调速，观察模式只记录建议。
+          </span>
         </div>
       </div>
     </div>

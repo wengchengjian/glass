@@ -19,7 +19,7 @@ html[data-theme='light'] {
   --surface-3: #e8e0d4;
   --surface-hover: #fbf8f3;
 
-  /* Liquid Glass Floating Materials */
+  /* Liquid Glass Floating Chrome Materials */
   --glass-bg: rgba(255, 253, 249, 0.76);
   --glass-bg-strong: rgba(255, 253, 249, 0.9);
   --glass-border: rgba(255, 255, 255, 0.82);
@@ -144,7 +144,7 @@ html[data-theme='dark'] {
   --surface-3: #352d29;
   --surface-hover: #221d1a;
 
-  /* Liquid Glass Dark Materials */
+  /* Liquid Glass Dark Chrome */
   --glass-bg: rgba(27, 23, 21, 0.76);
   --glass-bg-strong: rgba(34, 29, 26, 0.9);
   --glass-border: rgba(255, 240, 224, 0.14);
