@@ -109,7 +109,16 @@ onUnmounted(() => {
     @done="app.dismissSplash()"
   />
   <ToastHost />
-  <div v-if="isDemo" class="demo-badge">静态演示 · 数据为合成</div>
+  <a
+    v-if="isDemo"
+    class="demo-badge"
+    href="https://github.com/wengchengjian/glass/blob/master/docs/editions.md"
+    target="_blank"
+    rel="noopener"
+    title="了解 Pro 版：已授权平台的生产适配器与真实数据接入"
+  >
+    社区版演示 · 合成数据 <span class="demo-pro">Pro ↗</span>
+  </a>
 
   <template v-if="!auth.booted">
     <div class="boot-loader">
@@ -172,8 +181,16 @@ onUnmounted(() => {
   color: var(--muted);
   font-size: 11px;
   letter-spacing: 0.04em;
+  text-decoration: none;
   backdrop-filter: blur(12px);
-  pointer-events: none;
+}
+.demo-badge:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.demo-pro {
+  color: var(--gold-bright);
+  font-weight: 600;
 }
 @media (max-width: 720px) {
   .demo-badge {

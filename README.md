@@ -9,6 +9,9 @@ Glass 是一个分布式采集集群的公开「壳子」：一个 `glass-master
 和详情，`DefaultDetailParser` 透传解析结果，`DemoValuer` 用公开的等级/稀有度公式
 给出示例估值。真实部署在自己的仓库里实现这些扩展点即可。
 
+> 这是**社区版**。需要国内账号平台的生产适配器、真实数据接入和商业估值模型，
+> 可以了解 [Pro 版](docs/editions.md)。
+
 ## 功能
 
 - **Master / Host 集群**：WS 注册、心跳、任务派发、租约与回收。
@@ -92,6 +95,17 @@ cd frontend && pnpm build:pages
 新增一个真实数据源时，实现 `Marketplace` 并在 `LiveCrawlExecutor::with_marketplaces`
 注册；新增解析器时实现 `DetailParser` 并在 host/master 的解析入口替换默认实现。
 请自行确认目标站点的服务条款与当地法律。
+
+## 社区版与 Pro 版
+
+本仓库是**社区版**：完整集群、扩展点和合成数据，可自托管、修改和二次开发。
+
+需要生产级能力的团队可以了解 **Pro 版**：面向已取得平台授权的团队与数据合作方，
+提供国内账号交易平台的生产适配器、真实目录数据接入、商业估值模型与部署支持。
+Pro 版代码、适配器与数据不包含在本仓库。任何真实平台接入都应先取得平台授权，
+并遵守其服务条款与当地法律。
+
+详见 [docs/editions.md](docs/editions.md)。
 
 ## 文档
 
